@@ -143,3 +143,5 @@ When a document is uploaded, it goes through 3 stages:
 
 Falls back to rule-based classification and regex-only extraction when HuggingFace API is unavailable.
 
+## Output
+<img width="1919" height="921" alt="image" src="https://github.com/user-attachments/assets/4d728776-1ef2-4433-9350-1f4f9e79a323" />
