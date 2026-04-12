@@ -32,9 +32,16 @@ class AIService {
         },
       });
 
-      // Result format: { labels: [...], scores: [...], sequence: '...' }
-      const topLabel = result.labels[0];
-      const topScore = result.scores[0];
+      // Handle both old and new API response formats
+      const labels = result.labels || result[0]?.labels || [];
+      const scores = result.scores || result[0]?.scores || [];
+      
+      if (labels.length === 0) {
+        return this.fallbackClassify(text);
+      }
+
+      const topLabel = labels[0];
+      const topScore = scores[0];
 
       return {
         docType: topLabel.replace(/\s+/g, '_'),
@@ -62,6 +69,14 @@ class AIService {
         inputs: truncatedText,
       });
 
+      // Handle both array and nested response formats
+      const tokens = Array.isArray(result) ? result : (result.data || result[0] || []);
+      
+      if (!Array.isArray(tokens) || tokens.length === 0) {
+        // Fallback to regex if no tokens found
+        return this.extractRegexEntities(text);
+      }
+
       // Map HuggingFace NER labels to our entity types
       const entityMap = {
         'PER': 'person_name',
@@ -82,7 +97,7 @@ class AIService {
       const entities = [];
       let currentEntity = null;
 
-      for (const token of result) {
+      for (const token of tokens) {
         const entityType = entityMap[token.entity_group || token.entity] || 'other';
         const isBeginning = (token.entity || '').startsWith('B-') || !currentEntity || currentEntity.entityType !== entityType;
 
